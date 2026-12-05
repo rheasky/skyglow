@@ -5,6 +5,19 @@ export default function CustomerReviews() {
   const [enabled, setEnabled] = useState(false), [reviews, setReviews] = useState<PublicReview[]>([]);
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [rating, setRating] = useState(5);
   const dialog = useRef<HTMLDialogElement>(null), form = useRef<HTMLFormElement>(null);
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    function openLinkedForm() {
+      const linked = new URLSearchParams(window.location.search).get('review') === 'write' || window.location.hash === '#customer-reviews';
+      if (enabled && linked && !autoOpened.current && dialog.current) {
+        autoOpened.current = true;
+        dialog.current.showModal();
+      }
+    }
+    openLinkedForm();
+    window.addEventListener('hashchange', openLinkedForm);
+    return () => window.removeEventListener('hashchange', openLinkedForm);
+  }, [enabled]);
   useEffect(() => { fetch('/api/reviews').then(async r => { const data = await r.json(); if (!r.ok) throw new Error(data.error); setEnabled(data.enabled); setReviews(data.reviews); }).catch(() => setError('Reviews could not be loaded. Please refresh and try again.')).finally(() => setLoading(false)); }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setMessage(''); setBusy(true);
