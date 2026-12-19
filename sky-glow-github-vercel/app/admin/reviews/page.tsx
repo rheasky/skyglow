@@ -38,7 +38,7 @@ export default function ReviewAdmin() {
   }catch(e){setError(e instanceof Error?e.message:'Sign-in failed.');}finally{setBusy(false);}}
   async function requestPassword(email:string){setBusy(true);setError('');setNotice('');try{
     const {error}=await client.current!.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+'/admin/reviews'});
-    if(error)throw new Error('Could not send the setup email. Please wait a minute and try again.');
+    if(error)throw new Error(error.code==='over_email_send_rate_limit'?'The email service has reached its sending limit. Please try Set / reset password again in about an hour.':error.code==='over_request_rate_limit'?'Please wait a minute before requesting another setup email.':'Could not send the setup email. Please try again later.');
     setNotice('If this email has an account, a password setup email is on its way. Open its link once to choose your password.');
   }catch(e){setError(e instanceof Error?e.message:'Could not send email.');}finally{setBusy(false);}}
   async function savePassword(e:FormEvent<HTMLFormElement>){e.preventDefault();const form=new FormData(e.currentTarget);setError('');if(form.get('password')!==form.get('confirm')){setError('The passwords do not match.');return;}setBusy(true);try{
